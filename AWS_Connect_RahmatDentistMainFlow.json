@@ -1,0 +1,141 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "de8885be-86d9-478d-b749-2dfd7fbf6aad",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "de8885be-86d9-478d-b749-2dfd7fbf6aad": {
+        "position": {
+          "x": 152.8,
+          "y": 39.2
+        }
+      },
+      "895fe4ef-ed75-4990-9cd2-798436f2ddda": {
+        "position": {
+          "x": 825.6,
+          "y": 44
+        }
+      },
+      "c10f42b7-3d9c-45e6-b644-38da976e9e84": {
+        "position": {
+          "x": 374.4,
+          "y": 36.8
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "MatDentistAlias",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "Rahmat_Dentist"
+            }
+          }
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "Rahmat_Dentist",
+        "lexV2BotAliasName": "MatDentistAlias",
+        "conditionMetadata": [
+          {
+            "id": "e2b5dea1-ac34-4f3a-adca-ad0d69f2003f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "クリニックを予約"
+          }
+        ]
+      },
+      "5ff23c87-85f5-4290-a467-e74ba0a40698": {
+        "position": {
+          "x": 600,
+          "y": 41.6
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "RahmatDentistMainFlow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "SkipWhenDTMFBufferEnabled": "false",
+        "Text": "ラーマット歯医者クリニックに連絡をいただきありがとうございます。\n\nいい歯になるようにお客様の声を聞かせていただきたいと思います。"
+      },
+      "Identifier": "de8885be-86d9-478d-b749-2dfd7fbf6aad",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "c10f42b7-3d9c-45e6-b644-38da976e9e84",
+        "Errors": [
+          {
+            "NextAction": "895fe4ef-ed75-4990-9cd2-798436f2ddda",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "895fe4ef-ed75-4990-9cd2-798436f2ddda",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "何かご用件がございますでしょうか？",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-east-1:116715028251:bot-alias/I4AZU4CC7A/XVHHLGDHP9"
+        }
+      },
+      "Identifier": "c10f42b7-3d9c-45e6-b644-38da976e9e84",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "5ff23c87-85f5-4290-a467-e74ba0a40698",
+        "Conditions": [
+          {
+            "NextAction": "5ff23c87-85f5-4290-a467-e74ba0a40698",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "クリニックを予約"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "5ff23c87-85f5-4290-a467-e74ba0a40698",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "5ff23c87-85f5-4290-a467-e74ba0a40698",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SkipWhenDTMFBufferEnabled": "false",
+        "Text": "ご予約をいただきありがとうございました。またのご来店をお待ちしております。"
+      },
+      "Identifier": "5ff23c87-85f5-4290-a467-e74ba0a40698",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "895fe4ef-ed75-4990-9cd2-798436f2ddda",
+        "Errors": [
+          {
+            "NextAction": "895fe4ef-ed75-4990-9cd2-798436f2ddda",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}

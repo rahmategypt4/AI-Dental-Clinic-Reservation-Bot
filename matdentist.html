@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHMAT 歯科クリニック — 予約システム</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="text/javascript">
+  (function(w, d, x, id){
+    s=d.createElement('script');
+    s.src='https://rahmatdentists.my.connect.aws/connectwidget/static/amazon-connect-chat-interface-client.js';
+    s.async=1;
+    s.id=id;
+    d.getElementsByTagName('head')[0].appendChild(s);
+    w[x] =  w[x] || function() { (w[x].ac = w[x].ac || []).push(arguments) };
+  })(window, document, 'amazon_connect', 'f29e4a7c-de71-4017-a3da-8b66c5a342f6');
+  amazon_connect('styles', { iconType: 'CHAT_VOICE', openChat: { color: '#ffffff', backgroundColor: '#123456' }, closeChat: { color: '#ffffff', backgroundColor: '#123456'} });
+  amazon_connect('snippetId', 'QVFJREFIaDRobWZ4TDRrQys5SXJsU0RsT2NjaHpDOEQvN3ZqSEZkQWdhY1I3SUhoUXdIMG5tVFRQSXFiRjVLTnhXRS90cWh3QUFBQWJqQnNCZ2txaGtpRzl3MEJCd2FnWHpCZEFnRUFNRmdHQ1NxR1NJYjNEUUVIQVRBZUJnbGdoa2dCWlFNRUFTNHdFUVFNOGE0VXZBUUZpL1V1UndZbEFnRVFnQ3VjL2xmTEZhQkxQaDFZcWdUYzB0c3R0T1pwVzZBWDlEZ0F2Zk9hVU54eDlkZ25OK0lGYmJ5dlU4Q3c6OlJQZDI5VStHQWYvN004aENId1lHWXdZU21oYXFYeE5GbURhRlZIK1ZNUHNVaktIOWVzYVJxdmxRYTl0anBIc0hxc1ZvMWlLSkhqYVJ2b3dXUVJ5aUgwYmZQZ2REc2JRdjRSQWtMSzEvNG5lN2xsNkE1K2ROdUhYZWYyUDMxWGFoaUpFclNqazRFNjBEMitTdW05NmRubUk0OEF5emR5WT0=');
+  amazon_connect('supportedMessagingContentTypes', [ 'text/plain', 'text/markdown', 'application/vnd.amazonaws.connect.message.interactive', 'application/vnd.amazonaws.connect.message.interactive.response' ]);
+</script>
+<style>
+  :root {
+    --teal: #0891b2;
+    --teal-light: #e0f2fe;
+    --teal-dark: #0e7490;
+    --mint: #f0fdf4;
+    --slate: #334155;
+    --slate-light: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --success: #16a34a;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--slate);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--teal-dark);
+    text-decoration: none;
+  }
+  .nav-logo .tooth-icon {
+    width: 28px; height: 28px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.82rem;
+    color: var(--slate-light);
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    background: var(--teal);
+    color: white !important;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-weight: 500 !important;
+    font-size: 0.8rem !important;
+    transition: background 0.15s !important;
+  }
+  .nav-cta:hover { background: var(--teal-dark) !important; color: white !important; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+  }
+  .sidebar-section {
+    padding: 0 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .sidebar-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    margin-bottom: 0.75rem;
+    padding: 0 0.5rem;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s;
+    font-size: 0.85rem;
+    color: var(--slate);
+    margin-bottom: 0.2rem;
+    text-decoration: none;
+  }
+  .sidebar-item:hover { background: var(--bg); }
+  .sidebar-item.active {
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-weight: 500;
+  }
+  .sidebar-item .icon {
+    font-size: 0.95rem;
+    width: 20px;
+    text-align: center;
+  }
+  .badge {
+    margin-left: auto;
+    background: var(--teal);
+    color: white;
+    font-size: 0.65rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* ── MAIN ── */
+  main {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+  .page-header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--slate);
+  }
+  .page-header p {
+    font-size: 0.8rem;
+    color: var(--slate-light);
+    margin-top: 0.2rem;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--radius);
+    font-size: 0.83rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+
+  /* ── STAT CARDS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    transition: box-shadow 0.15s;
+  }
+  .stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.07); }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--slate-light);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--slate);
+    font-family: 'Shippori Mincho', serif;
+  }
+  .stat-change {
+    font-size: 0.72rem;
+    color: var(--success);
+    margin-top: 0.25rem;
+  }
+
+  /* ── CONTENT GRID ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.25rem;
+  }
+
+  /* ── TABLE CARD ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--slate);
+  }
+  .card-sub {
+    font-size: 0.72rem;
+    color: var(--slate-light);
+    margin-top: 0.15rem;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--slate-light);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+  }
+  td {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.83rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+
+  .patient-name {
+    font-weight: 500;
+    color: var(--slate);
+  }
+  .patient-id {
+    font-size: 0.72rem;
+    color: var(--slate-light);
+    margin-top: 0.1rem;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .status-confirmed { background: #dcfce7; color: #166534; }
+  .status-waiting   { background: #fef9c3; color: #854d0e; }
+  .status-cancelled { background: #fee2e2; color: #991b1b; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── RIGHT PANEL ── */
+  .panel-card { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* New reservation form */
+  .form-section { padding: 1.25rem; }
+  .form-group { margin-bottom: 0.9rem; }
+  label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.02em;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.82rem;
+    color: var(--slate);
+    background: var(--white);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(8,145,178,0.1);
+  }
+  textarea { resize: none; height: 72px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .btn-full {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.25rem;
+    padding: 0.7rem;
+  }
+
+  /* Doctor card */
+  .doctor-list { padding: 0.25rem 1.25rem 1.25rem; }
+  .doctor-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .doctor-item:last-child { border-bottom: none; }
+  .doctor-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .av-teal { background: var(--teal-light); }
+  .av-pink { background: #fce7f3; }
+  .av-amber { background: #fef3c7; }
+  .doctor-name { font-size: 0.83rem; font-weight: 600; color: var(--slate); }
+  .doctor-spec { font-size: 0.72rem; color: var(--slate-light); margin-top: 0.1rem; }
+  .doctor-slots {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--teal-dark);
+    font-weight: 600;
+    background: var(--teal-light);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+
+  /* Success toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem; right: 1.5rem;
+    background: var(--slate);
+    color: white;
+    padding: 0.75rem 1.2rem;
+    border-radius: var(--radius);
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { color: #4ade80; font-size: 1rem; }
+
+  /* Call widget (inspired by HubSpot) */
+  .call-widget {
+    position: fixed;
+    bottom: 1.5rem; left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.83rem;
+    z-index: 200;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-width: 320px;
+  }
+  .call-widget.show { transform: translateX(-50%) translateY(0); }
+  .call-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .call-info { flex: 1; }
+  .call-name { font-weight: 600; color: var(--slate); font-size: 0.85rem; }
+  .call-timer { font-size: 0.72rem; color: var(--teal); margin-top: 0.1rem; }
+  .call-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .call-end { background: #ef4444; color: white; }
+  .call-end:hover { background: #dc2626; }
+  .call-mute { background: var(--bg); color: var(--slate-light); }
+  .call-mute:hover { background: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="tooth-icon">🦷</div>
+    RAHMAT 歯科クリニック
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">概要</a></li>
+    <li><a href="#">予約一覧</a></li>
+    <li><a href="#">患者管理</a></li>
+    <li><a href="#">レポート</a></li>
+    <li><a href="#" class="nav-cta">+ 新規予約</a></li>
+  </ul>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">メインメニュー</div>
+      <a class="sidebar-item active" href="#">
+        <span class="icon">📅</span> 予約管理
+        <span class="badge">12</span>
+      </a>
+      <a class="sidebar-item" href="#">
+        <span class="icon">👤</span> 患者一覧
+      </a>
+      <a class="sidebar-item" href="#">
+        <span class="icon">🦷</span> 医師スケジュール
+      </a>
+      <a class="sidebar-item" href="#">
+        <span class="icon">💬</span> メッセージ
+        <span class="badge">3</span>
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">レポート</div>
+      <a class="sidebar-item" href="#">
+        <span class="icon">📊</span> 月次レポート
+      </a>
+      <a class="sidebar-item" href="#">
+        <span class="icon">💴</span> 会計・請求
+      </a>
+    </div>
+    <div class="sidebar-section" style="border-bottom:none;">
+      <div class="sidebar-label">設定</div>
+      <a class="sidebar-item" href="#">
+        <span class="icon">⚙️</span> クリニック設定
+      </a>
+      <a class="sidebar-item" href="#">
+        <span class="icon">❓</span> ヘルプ
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <!-- Page header -->
+    <div class="page-header">
+      <div>
+        <h1>予約管理ダッシュボード</h1>
+        <p>2025年6月 — 本日の予約と患者情報を管理できます</p>
+      </div>
+      <button class="btn-primary" onclick="showCallWidget()">
+        📞 患者に電話する
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">本日の予約</div>
+        <div class="stat-value">18</div>
+        <div class="stat-change">↑ 先週比 +3件</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待機中の患者</div>
+        <div class="stat-value">4</div>
+        <div class="stat-change" style="color:#b45309;">⚠ 現在対応中</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">今月の患者数</div>
+        <div class="stat-value">142</div>
+        <div class="stat-change">↑ 先月比 +12%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">キャンセル率</div>
+        <div class="stat-value">5%</div>
+        <div class="stat-change">↓ 先月比 −2%</div>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">本日の予約一覧</div>
+            <div class="card-sub">2025年6月18日（水）</div>
+          </div>
+          <div class="search-bar">🔍 患者名で検索...</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>患者名</th>
+              <th>時間</th>
+              <th>治療内容</th>
+              <th>担当医</th>
+              <th>ステータス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="patient-name">田中 RAHMAT</div>
+                <div class="patient-id">#P-00124</div>
+              </td>
+              <td>09:00</td>
+              <td>定期検診</td>
+              <td>山田 先生</td>
+              <td><span class="status-badge status-confirmed"><span class="status-dot"></span>確認済み</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="patient-name">鈴木 一郎</div>
+                <div class="patient-id">#P-00089</div>
+              </td>
+              <td>10:30</td>
+              <td>虫歯治療</td>
+              <td>佐藤 先生</td>
+              <td><span class="status-badge status-waiting"><span class="status-dot"></span>待機中</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="patient-name">佐藤 花子</div>
+                <div class="patient-id">#P-00210</div>
+              </td>
+              <td>13:00</td>
+              <td>歯のクリーニング</td>
+              <td>山田 先生</td>
+              <td><span class="status-badge status-confirmed"><span class="status-dot"></span>確認済み</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="patient-name">伊藤 健太</div>
+                <div class="patient-id">#P-00055</div>
+              </td>
+              <td>14:30</td>
+              <td>矯正チェック</td>
+              <td>中村 先生</td>
+              <td><span class="status-badge status-cancelled"><span class="status-dot"></span>キャンセル</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="patient-name">渡辺 美咲</div>
+                <div class="patient-id">#P-00301</div>
+              </td>
+              <td>16:00</td>
+              <td>抜歯</td>
+              <td>佐藤 先生</td>
+              <td><span class="status-badge status-confirmed"><span class="status-dot"></span>確認済み</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right panel -->
+      <div class="panel-card">
+
+        <!-- New reservation form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">新規予約を追加</div>
+              <div class="card-sub">患者情報を入力してください</div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-group">
+              <label>患者氏名</label>
+              <input type="text" placeholder="山田 太郎" id="pName">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>予約日</label>
+                <input type="date" id="pDate">
+              </div>
+              <div class="form-group">
+                <label>時間</label>
+                <select id="pTime">
+                  <option>09:00</option>
+                  <option>10:00</option>
+                  <option>11:00</option>
+                  <option>13:00</option>
+                  <option>14:00</option>
+                  <option>15:00</option>
+                  <option>16:00</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>治療内容</label>
+              <select id="pTreatment">
+                <option>定期検診</option>
+                <option>虫歯治療</option>
+                <option>歯のクリーニング</option>
+                <option>矯正チェック</option>
+                <option>抜歯</option>
+                <option>ホワイトニング</option>
+                <option>インプラント相談</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>担当医</label>
+              <select>
+                <option>山田 先生（一般歯科）</option>
+                <option>佐藤 先生（口腔外科）</option>
+                <option>中村 先生（矯正歯科）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>メモ・備考</label>
+              <textarea placeholder="アレルギーや特記事項があればご記入ください"></textarea>
+            </div>
+            <button class="btn-primary btn-full" onclick="submitReservation()">
+              ✓ 予約を確定する
+            </button>
+          </div>
+        </div>
+
+        <!-- Doctors -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">本日の担当医</div>
+          </div>
+          <div class="doctor-list">
+            <div class="doctor-item">
+              <div class="doctor-avatar av-teal">👨‍⚕️</div>
+              <div>
+                <div class="doctor-name">山田 健司 先生</div>
+                <div class="doctor-spec">一般歯科・予防歯科</div>
+              </div>
+              <div class="doctor-slots">残り 3枠</div>
+            </div>
+            <div class="doctor-item">
+              <div class="doctor-avatar av-pink">👩‍⚕️</div>
+              <div>
+                <div class="doctor-name">佐藤 美由紀 先生</div>
+                <div class="doctor-spec">口腔外科・インプラント</div>
+              </div>
+              <div class="doctor-slots">残り 1枠</div>
+            </div>
+            <div class="doctor-item">
+              <div class="doctor-avatar av-amber">👨‍⚕️</div>
+              <div>
+                <div class="doctor-name">中村 誠 先生</div>
+                <div class="doctor-spec">矯正歯科</div>
+              </div>
+              <div class="doctor-slots">残り 5枠</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  予約が確定されました！
+</div>
+
+<!-- Call widget (HubSpot-inspired) -->
+<div class="call-widget" id="callWidget">
+  <div class="call-avatar">👤</div>
+  <div class="call-info">
+    <div class="call-name">田中 RAHMAT 様</div>
+    <div class="call-timer">📞 通話中 0:22</div>
+  </div>
+  <button class="call-btn call-mute" title="ミュート">🔇</button>
+  <button class="call-btn call-end" onclick="hideCallWidget()" title="通話終了">✕</button>
+</div>
+
+<script>
+  function submitReservation() {
+    const name = document.getElementById('pName').value;
+    if (!name.trim()) {
+      alert('患者氏名を入力してください。');
+      return;
+    }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+    document.getElementById('pName').value = '';
+  }
+
+  function showCallWidget() {
+    document.getElementById('callWidget').classList.add('show');
+    let sec = 22;
+    const timer = setInterval(() => {
+      sec++;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const el = document.querySelector('.call-timer');
+      if (el) el.textContent = `📞 通話中 ${m}:${s.toString().padStart(2,'0')}`;
+    }, 1000);
+    document.getElementById('callWidget').dataset.timer = timer;
+  }
+
+  function hideCallWidget() {
+    const w = document.getElementById('callWidget');
+    clearInterval(parseInt(w.dataset.timer));
+    w.classList.remove('show');
+  }
+
+  // Sidebar active state
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
